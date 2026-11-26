@@ -37,8 +37,22 @@
 			"database_name": "handovernow_cms",
 			"database_id": "0fd136d2-d98f-4ea2-be6a-600b300d1b6f",
 			"remote": true
-		}
+		},
+		{
+    "binding": "LEADGEN_DB",
+    "database_name": "handovernow_leads",
+    "database_id": "2d9734c7-2ae1-497a-9d86-f5daf5620b41",
+    "remote": true,
+    "migrations_dir": "migrations/leadgen",
+    "migrations_table": "leadgen_schema_migrations"
+  }
 	],
+	"kv_namespaces": [
+  {
+    "binding": "SESSION",
+    "id": "f49ee7cc085044918109bfce353698d0"
+  }
+],
 	"r2_buckets": [
 		{
 			"bucket_name": "handovernow-cms-media",
@@ -48,5 +62,15 @@
 	],
 	"observability": {
 		"enabled": true
-	}
+	},
+	"send_email": [
+  {
+    "name": "LEAD_ALERT_EMAIL",
+    "destination_address": "shudh.datta@gmail.com",
+    "allowed_sender_addresses": [
+      "leads@handovernow.com"
+    ],
+    "remote": true
+  }
+]
 }

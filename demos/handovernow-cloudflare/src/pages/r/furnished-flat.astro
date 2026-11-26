@@ -1,0 +1,338 @@
+---
+import { SARJAPUR_LISTING } from "../../lib/leadgen/core.js";
+import { getRuntimeEnvFromLocals } from "../../lib/wf1/security/runtime-env.js";
+import { publicTurnstileSiteKeyFromEnv } from "../../lib/wf1/security/turnstile.js";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "no-store");
+
+const runtimeEnv = getRuntimeEnvFromLocals(Astro.locals);
+const turnstileSiteKey = publicTurnstileSiteKeyFromEnv(runtimeEnv);
+const isFormAvailable = Boolean(turnstileSiteKey);
+const title = SARJAPUR_LISTING.title;
+const minMonths = SARJAPUR_LISTING.minimumMonths;
+---
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Enquire about a fully furnished rental flat near Sarjapur Road, Bengaluru." />
+    <title>{title} | HandoverNow</title>
+    <link rel="canonical" href="https://www.handovernow.com/r/furnished-flat" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} — furnished flat rental enquiry`} />
+    <meta property="og:description" content="Ask about a fully furnished flat on Sarjapur Road, Bengaluru. Minimum stay four months. No login required." />
+    <meta property="og:url" content="https://www.handovernow.com/r/furnished-flat" />
+    <meta property="og:image" content="https://www.handovernow.com/images/sarjapur-road-prime-flat.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+    <main class="page">
+        <header class="brand">
+            <a href="/">HandoverNow</a>
+            <span>Private rental enquiry</span>
+        </header>
+
+        <section class="listing" aria-label="Flat information">
+            <div class="listing-photo">
+                <img src="/images/sarjapur-road-prime-flat.jpg" alt="Furnished flat near Sarjapur Road" />
+            </div>
+            <div class="listing-copy">
+                <span class="eyebrow">Fully furnished · Bengaluru</span>
+                <h1>{title}</h1>
+                <p class="location">{SARJAPUR_LISTING.location}</p>
+                <p class="intro">Seen our listing on Reddit, Facebook or Instagram? Tell us a little about your stay so we can contact you about availability.</p>
+                <p class="stay">Minimum rental period: <strong>{minMonths} months</strong></p>
+            </div>
+        </section>
+
+        <section class="form-shell" aria-labelledby="form-title">
+            <div class="form-heading">
+                <span class="eyebrow">Rental enquiry</span>
+                <h2 id="form-title">A few details about your stay</h2>
+                <p>No login needed. Usually takes about a minute.</p>
+            </div>
+
+            {isFormAvailable ? (
+                <form id="lead-form" method="post" action="/api/lead-inquiries">
+                    <input type="hidden" name="formStartedAt" id="form-started-at" />
+                    <input type="hidden" name="source" id="lead-source" value="direct" />
+
+                    <div class="honeypot" aria-hidden="true">
+                        <label for="company-website">Website</label>
+                        <input type="text" name="companyWebsite" id="company-website" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="field">
+                        <label for="full-name">Full name <span>*</span></label>
+                        <input required maxlength="90" minlength="2" id="full-name" name="fullName" autocomplete="name" placeholder="Your full name" />
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="whatsapp-phone">WhatsApp number <span>*</span></label>
+                            <input required id="whatsapp-phone" name="whatsappPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="+91 98765 43210" />
+                        </div>
+                        <div class="field">
+                            <label for="email">Email (optional)</label>
+                            <input type="email" maxlength="254" id="email" name="email" autocomplete="email" placeholder="you@example.com" />
+                        </div>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="employment-status">Employment status <span>*</span></label>
+                            <select required id="employment-status" name="employmentStatus">
+                                <option value="">Select</option>
+                                <option value="salaried">Salaried / employed</option>
+                                <option value="self_employed">Self-employed / business</option>
+                                <option value="student">Student</option>
+                                <option value="between_jobs">Between jobs</option>
+                                <option value="retired">Retired</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="occupation">Occupation / employer</label>
+                            <input maxlength="100" id="occupation" name="occupation" placeholder="e.g. Engineer at a company" />
+                        </div>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="household-type">Who will stay? <span>*</span></label>
+                            <select required id="household-type" name="householdType">
+                                <option value="">Select</option>
+                                <option value="individual">Just me</option>
+                                <option value="couple">Two adults</option>
+                                <option value="family">Family / household</option>
+                                <option value="sharing">Sharing</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="occupant-count">Total occupants <span>*</span></label>
+                            <input required id="occupant-count" name="occupantCount" type="number" min="1" max="8" step="1" placeholder="2" />
+                        </div>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="stay-months">Expected stay, in months <span>*</span></label>
+                            <input required id="stay-months" name="stayMonths" type="number" min="1" max="60" step="1" placeholder="4" />
+                            <small>We generally require at least {minMonths} months.</small>
+                        </div>
+                        <div class="field">
+                            <label for="move-in-date">Expected move-in date <span>*</span></label>
+                            <input required id="move-in-date" name="moveInDate" type="date" />
+                        </div>
+                    </div>
+
+                    <label class="consent">
+                        <input type="checkbox" name="consent" id="consent" required />
+                        <span>I agree to be contacted about this rental enquiry by WhatsApp, phone or email.</span>
+                    </label>
+
+                    <div class="turnstile-row">
+                        <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light"></div>
+                    </div>
+
+                    <button id="submit-lead" class="submit" type="submit">Send enquiry</button>
+                    <p class="status" id="lead-status" role="status" aria-live="polite"></p>
+                    <p class="privacy">We use these details only to contact you about this flat. No account, ID document or payment is needed. An enquiry is not a booking.</p>
+                </form>
+            ) : (
+                <div class="unavailable">Enquiries are temporarily unavailable. Please try again later.</div>
+            )}
+
+            <noscript><p class="unavailable">JavaScript is required to submit the encrypted rental enquiry securely. Please enable JavaScript and reload.</p></noscript>
+
+            <div id="lead-success" class="success" hidden>
+                <p class="success-kicker">Enquiry saved</p>
+                <h2>Thank you</h2>
+                <p>Reference: <strong id="success-reference"></strong></p>
+                <p id="success-message"></p>
+                <a class="whatsapp-link" id="whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Continue on WhatsApp</a>
+            </div>
+        </section>
+        <footer>HandoverNow · Sarjapur Road, Bengaluru</footer>
+    </main>
+    {isFormAvailable && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+    <script>
+        interface SubmissionResponse {
+            ok?: boolean;
+            data?: {
+                reference?: string;
+                qualificationStatus?: string;
+                whatsappUrl?: string | null;
+            };
+            error?: { message?: string };
+        }
+
+        function getField(formData: FormData, name: string): string {
+            const raw = formData.get(name);
+            return typeof raw === "string" ? raw.trim() : "";
+        }
+
+        function determineSource(): string {
+            const url = new URL(window.location.href);
+            const raw = url.searchParams.get("source") ?? "direct";
+            const allowed = ["reddit", "facebook", "instagram"];
+            return allowed.includes(raw) ? raw : "direct";
+        }
+
+        async function submitLead(form: HTMLFormElement, button: HTMLButtonElement, status: HTMLElement): Promise<void> {
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            const formData = new FormData(form);
+            const token = getField(formData, "cf-turnstile-response");
+            if (!token) {
+                status.textContent = "Please complete the spam verification before submitting.";
+                return;
+            }
+
+            const fields = {
+                fullName: getField(formData, "fullName"),
+                whatsappPhone: getField(formData, "whatsappPhone"),
+                email: getField(formData, "email"),
+                employmentStatus: getField(formData, "employmentStatus"),
+                occupation: getField(formData, "occupation"),
+                householdType: getField(formData, "householdType"),
+                occupantCount: Number(getField(formData, "occupantCount")),
+                stayMonths: Number(getField(formData, "stayMonths")),
+                moveInDate: getField(formData, "moveInDate"),
+                source: determineSource(),
+                consent: getField(formData, "consent") === "on",
+                companyWebsite: getField(formData, "companyWebsite"),
+                formStartedAt: getField(formData, "formStartedAt"),
+                turnstileToken: token,
+            };
+
+            button.disabled = true;
+            status.textContent = "Saving your enquiry…";
+
+            try {
+                const response = await fetch("/api/lead-inquiries", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
+                    body: JSON.stringify(fields),
+                });
+                const result = await response.json() as SubmissionResponse;
+                if (!response.ok || !result.ok || !result.data?.reference) {
+                    throw new Error(result.error?.message ?? "The enquiry could not be submitted.");
+                }
+
+                const formBlock = document.getElementById("lead-form");
+                const success = document.getElementById("lead-success");
+                const reference = document.getElementById("success-reference");
+                const message = document.getElementById("success-message");
+                const link = document.getElementById("whatsapp-link") as HTMLAnchorElement | null;
+
+                if (reference) reference.textContent = result.data.reference;
+                if (message) {
+                    message.textContent = result.data.whatsappUrl
+                        ? "Your enquiry is saved. Tap below to open WhatsApp, then press Send to contact the owner."
+                        : "Your enquiry is saved. The owner will review it and contact you if appropriate.";
+                }
+                const whatsappUrl = result.data.whatsappUrl;
+                if (link && whatsappUrl && whatsappUrl.startsWith("https://wa.me/")) {
+                    link.href = whatsappUrl;
+                    link.hidden = false;
+                }
+                if (formBlock) formBlock.hidden = true;
+                if (success) success.hidden = false;
+                success?.scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch (error) {
+                status.textContent = error instanceof Error ? error.message : "Submission failed. Please retry.";
+                button.disabled = false;
+                const turnstile = (window as unknown as {
+                    turnstile?: { reset(): void };
+                }).turnstile;
+                turnstile?.reset();
+            }
+        }
+
+        function main(): void {
+            const form = document.getElementById("lead-form") as HTMLFormElement | null;
+            const button = document.getElementById("submit-lead") as HTMLButtonElement | null;
+            const status = document.getElementById("lead-status") as HTMLElement | null;
+            const startedAt = document.getElementById("form-started-at") as HTMLInputElement | null;
+            const source = document.getElementById("lead-source") as HTMLInputElement | null;
+
+            if (!form || !button || !status || !startedAt) return;
+            startedAt.value = new Date().toISOString();
+            if (source) source.value = determineSource();
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                void submitLead(form, button, status);
+            });
+        }
+
+        main();
+    </script>
+</body>
+</html>
+
+<style is:global>
+    :root {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #22312a;
+        background: #f4f6f0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .page { max-width: 1050px; padding: 16px 16px 48px; margin: auto; }
+    .brand { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px 20px; gap: 8px; }
+    .brand a { font-weight: 850; font-size: 1.1rem; color: #2c5a40; text-decoration: none; }
+    .brand span { font-size: 0.8rem; color: #657367; }
+    .listing, .form-shell { border: 1px solid #d9e2d7; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 38px rgba(30, 57, 40, 0.07); }
+    .listing { display: grid; grid-template-columns: 0.92fr 1.08fr; margin-bottom: 18px; }
+    .listing-photo { min-height: 270px; background: linear-gradient(140deg, #d2dfcb, #eaf0e2); }
+    .listing-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .listing-copy { padding: clamp(20px, 4vw, 40px); align-self: center; }
+    .eyebrow { color: #456d51; font-size: 0.73rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.12em; }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.045em; margin: 12px 0; }
+    .location { color: #586960; }
+    .intro { line-height: 1.6; }
+    .stay { display: inline-block; border: 1px solid #d6e5d3; border-radius: 12px; background: #f2f8ef; padding: 10px 14px; font-size: 0.88rem; }
+    .form-shell { padding: clamp(20px, 5vw, 42px); }
+    .form-heading h2 { font-size: clamp(1.55rem, 4vw, 2.2rem); margin: 8px 0; line-height: 1.15; }
+    .form-heading p { color: #657367; font-size: 0.95rem; }
+    form { display: grid; gap: 18px; margin-top: 24px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    label { font-weight: 650; font-size: 0.87rem; }
+    label span { color: #9c3a32; }
+    input, select { width: 100%; min-width: 0; border-radius: 10px; background: #fff; color: #22312a; border: 1px solid #bbcbbb; min-height: 48px; padding: 11px 12px; font: inherit; }
+    input:focus, select:focus { outline: 2px solid #49775a; outline-offset: 1px; }
+    small { color: #667468; line-height: 1.4; }
+    .consent { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; font-weight: 400; }
+    .consent input { width: 19px; height: 19px; min-height: 19px; flex: none; margin: 2px 0 0; }
+    .turnstile-row { overflow-x: auto; }
+    .submit, .whatsapp-link { border: 0; border-radius: 11px; background: #2e6041; color: white; padding: 15px 19px; min-height: 51px; font-size: 1rem; font-weight: 750; cursor: pointer; text-align: center; text-decoration: none; }
+    .submit:disabled { opacity: 0.5; cursor: wait; }
+    .status { min-height: 1em; margin: 0; color: #9c3a32; }
+    .privacy { color: #67736a; font-size: 0.8rem; line-height: 1.5; margin: -2px 0 0; }
+    .success { display: grid; gap: 12px; background: #f2f8ef; border-radius: 16px; padding: 24px; margin-top: 18px; }
+    .success h2 { font-size: 2rem; margin: 0; }
+    .success-kicker { color: #2e6041; font-weight: 800; margin: 0; }
+    [hidden] { display: none !important; }
+    .whatsapp-link { display: block; }
+    .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    .unavailable { padding: 18px; background: #fff0ed; color: #8d3425; border-radius: 12px; }
+    footer { text-align: center; padding: 24px 0 0; color: #758276; font-size: 0.8rem; }
+    @media (max-width: 700px) {
+        .page { padding: 10px 10px 32px; }
+        .listing { display: block; }
+        .listing-photo { min-height: 0; aspect-ratio: 16 / 9; }
+        .listing-copy { padding: 22px; }
+        .form-shell { padding: 20px 15px; }
+        .field-row { grid-template-columns: 1fr; gap: 18px; }
+        h1 { font-size: 2.1rem; }
+        .brand { padding-bottom: 14px; }
+    }
+</style>
