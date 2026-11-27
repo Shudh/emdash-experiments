@@ -5,334 +5,189 @@ import { publicTurnstileSiteKeyFromEnv } from "../../lib/wf1/security/turnstile.
 
 export const prerender = false;
 Astro.response.headers.set("Cache-Control", "no-store");
-
 const runtimeEnv = getRuntimeEnvFromLocals(Astro.locals);
 const turnstileSiteKey = publicTurnstileSiteKeyFromEnv(runtimeEnv);
-const isFormAvailable = Boolean(turnstileSiteKey);
 const title = SARJAPUR_LISTING.title;
 const minMonths = SARJAPUR_LISTING.minimumMonths;
 ---
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Enquire about a fully furnished rental flat near Sarjapur Road, Bengaluru." />
-    <title>{title} | HandoverNow</title>
-    <link rel="canonical" href="https://www.handovernow.com/r/furnished-flat" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={`${title} — furnished flat rental enquiry`} />
-    <meta property="og:description" content="Ask about a fully furnished flat on Sarjapur Road, Bengaluru. Minimum stay four months. No login required." />
-    <meta property="og:url" content="https://www.handovernow.com/r/furnished-flat" />
-    <meta property="og:image" content="https://www.handovernow.com/images/sarjapur-road-prime-flat.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} | HandoverNow</title>
+<link rel="canonical" href="https://www.handovernow.com/r/furnished-flat" />
+<meta name="description" content="Enquire about a fully furnished rental flat near Sarjapur Road, Bengaluru." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={`${title} — furnished flat rental enquiry`} />
+<meta property="og:description" content={`Fully furnished flat on Sarjapur Road, Bengaluru. Minimum stay generally ${minMonths} months. No login required.`} />
+<meta property="og:url" content="https://www.handovernow.com/r/furnished-flat" />
+<meta property="og:image" content="https://www.handovernow.com/images/sarjapur-road-prime-flat.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<style is:global>
+  :root{color-scheme:light;--ink:#23362d;--muted:#5c6d62;--accent:#476345;--line:#dce3da;--paper:#fff;--bg:#f4f6f0;font:16px/1.5 system-ui,sans-serif}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+  main{max-width:730px;margin:auto;padding:clamp(16px,4vw,36px)}
+  header{margin:8px 0 24px}.eyebrow{font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(1.7rem,5vw,2.45rem);line-height:1.13;letter-spacing:-.04em;margin:10px 0}h2{font-size:1.35rem;margin:0 0 4px;letter-spacing:-.02em}p{margin:0 0 14px;color:var(--muted)}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,4vw,28px);box-shadow:0 8px 32px #263f2310}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0 22px}.steps span{font-size:.72rem;color:var(--muted);border-top:4px solid var(--line);padding-top:6px}.steps .active{border-color:var(--accent);color:var(--ink);font-weight:700}.steps .done{border-color:#9eb397}
+  fieldset{margin:0;padding:0;border:0;min-width:0}.field{display:grid;gap:5px;margin:15px 0;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.grid .field{margin:8px 0}
+  label,.legend{font-weight:600;font-size:.92rem}small,.hint{font-size:.79rem;color:var(--muted);font-weight:400}
+  input,select,textarea,button{font:inherit}input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1px solid #bac8bc;border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink)}input::placeholder,textarea::placeholder{color:#738077}textarea{resize:vertical;min-height:80px}
+  :focus-visible{outline:3px solid #a1b99a;outline-offset:2px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.choices label{display:flex;gap:9px;align-items:center;min-height:45px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-weight:500;font-size:.84rem;cursor:pointer}.choices label:has(:checked){background:#edf3e9;border-color:#789373}.choices input{accent-color:var(--accent);width:17px;height:17px;flex:none;margin:0}
+  .extra{border-left:3px solid #b2c5a9;padding-left:13px;margin:12px 0;background:#fafbf8}.actions{display:flex;justify-content:space-between;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}button{border:1px solid var(--accent);border-radius:10px;padding:11px 18px;min-height:46px;cursor:pointer;font-weight:650;background:var(--accent);color:white}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:default}.foot{text-align:center;font-size:.78rem;margin:16px 0;color:var(--muted)}
+  [hidden]{display:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:10px;padding:14px;font-size:.82rem;max-height:50vh;overflow:auto}.success{background:#edf3e9;border-radius:12px;padding:15px;margin-bottom:16px}
+  @media(max-width:480px){.grid,.choices{grid-template-columns:1fr}.grid .field{margin:7px 0}.steps span{font-size:.67rem}.actions button{flex:1}.card{border-radius:15px}}
+  .brand{display:flex;justify-content:space-between;gap:12px;margin-bottom:16px}.brand a{font-weight:750;color:var(--accent);text-decoration:none}.listing-photo{width:100%;max-height:300px;object-fit:cover;border-radius:15px;display:block;margin-bottom:15px}.consent{display:flex;align-items:flex-start;gap:10px;margin:18px 0}.consent input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}.turnstile-row{overflow-x:auto}.submission-status{color:#96392f;overflow-wrap:anywhere;margin-top:12px}.review-answer dt{font-size:.8rem;color:var(--muted)}.review-answer dd{margin:0 0 12px;font-weight:550;overflow-wrap:anywhere}.whatsapp-link{display:inline-block;background:var(--accent);color:white;border-radius:10px;padding:11px 18px;text-decoration:none}.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+  @media(prefers-reduced-motion:no-preference){button:hover{filter:brightness(.95)}}
+/* Neo-brutalist skin: no libraries, fonts or image requests. */
+  :root{--ink:#20251d;--muted:#505548;--accent:#20251d;--line:#20251d;--paper:#fffdf6;--bg:#f3f0e6;--lime:#d9f478;--pink:#f8c5e4;--blue:#cbdafa;--orange:#ffd3a4}
+  body{background-color:var(--bg);background-image:radial-gradient(#20251d18 1px,transparent 1px);background-size:18px 18px}
+  header{margin:4px 0 25px} .eyebrow{display:inline-block;background:var(--lime);border:2px solid var(--ink);padding:4px 9px;box-shadow:2px 2px 0 var(--ink);letter-spacing:.075em;transform:rotate(-1deg)}
+  h1{font-size:clamp(2.2rem,7vw,3.5rem);font-weight:900;letter-spacing:-.065em;line-height:1.03;margin:16px 0 10px;max-width:16ch}
+  header p{max-width:58ch} h2{font-size:clamp(1.35rem,4vw,1.7rem);font-weight:850;letter-spacing:-.045em;line-height:1.15}
+  .card{border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:clamp(16px,4vw,28px)}
+  #progress{font-weight:750;font-size:.77rem;letter-spacing:.07em;text-transform:uppercase}
+  .steps{gap:6px;margin:10px 0 24px} .steps span{background:#eeece3;border:1.5px solid var(--ink);border-radius:5px;padding:6px 4px;text-align:center;font-weight:600;line-height:1.3}
+  .steps .active{background:var(--lime);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)} .steps .done{background:var(--blue);border-color:var(--ink)}
+  .section-head{display:flex;align-items:center;gap:13px;margin:0 0 18px;padding-bottom:15px;border-bottom:2px dashed #20251d40}.section-head p{margin:5px 0 0;font-size:.86rem}
+  .section-icon{width:62px;height:62px;flex:none;overflow:visible;filter:drop-shadow(2px 2px 0 #20251d)}
+  label,.legend{font-weight:700} small,.hint{color:var(--muted)}
+  input:not([type=checkbox]),select,textarea{background:#fff;border:1.5px solid var(--ink);border-radius:6px;min-height:48px;box-shadow:2px 2px 0 #20251d1c}
+  input:not([type=checkbox]):focus,select:focus,textarea:focus{border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fffef8}
+  :focus-visible{outline:3px solid #5474bc;outline-offset:3px}
+  .choices label{border:1.5px solid var(--ink);border-radius:6px;background:#fff;min-height:48px} .choices label:has(:checked){background:var(--lime);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink);font-weight:650}
+  .extra{border-left:3px solid var(--ink);padding:10px 12px;background:#edf0dd;border-radius:0 6px 6px 0}
+  .actions{border-top:2px solid var(--ink);gap:14px} button{border:2px solid var(--ink);border-radius:7px;background:var(--lime);color:var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:800}
+  button.secondary{background:#fff;color:var(--ink)} button:not(:disabled):active{transform:translate(3px,3px);box-shadow:none}
+  .success{background:var(--lime);border:2px solid var(--ink);border-radius:8px} .success p{margin-bottom:0}
+  #answers dt{color:var(--muted)!important} #answers dd{border-bottom:1px dashed #20251d40;padding-bottom:8px}
+  .foot{font-size:.75rem;margin-top:22px}
+  @media(max-width:480px){main{padding:16px 18px 20px 12px}.card{border-radius:10px}.section-icon{width:50px;height:50px}.section-head{gap:10px}.steps span{font-size:.66rem}.actions button{padding-inline:9px}}
+  @media(prefers-reduced-motion:no-preference){button:not(:disabled):hover{filter:none;background:#e7faad}button.secondary:hover{background:var(--blue)}}
+
+  .listing-photo{border:2px solid var(--ink);border-radius:9px;box-shadow:3px 3px 0 var(--ink)}.whatsapp-link{background:var(--lime);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:800}.brand a{color:var(--ink)}
+</style>
 </head>
 <body>
-    <main class="page">
-        <header class="brand">
-            <a href="/">HandoverNow</a>
-            <span>Private rental enquiry</span>
-        </header>
-
-        <section class="listing" aria-label="Flat information">
-            <div class="listing-photo">
-                <img src="/images/sarjapur-road-prime-flat.jpg" alt="Furnished flat near Sarjapur Road" />
-            </div>
-            <div class="listing-copy">
-                <span class="eyebrow">Fully furnished · Bengaluru</span>
-                <h1>{title}</h1>
-                <p class="location">{SARJAPUR_LISTING.location}</p>
-                <p class="intro">Seen our listing on Reddit, Facebook or Instagram? Tell us a little about your stay so we can contact you about availability.</p>
-                <p class="stay">Minimum rental period: <strong>{minMonths} months</strong></p>
-            </div>
-        </section>
-
-        <section class="form-shell" aria-labelledby="form-title">
-            <div class="form-heading">
-                <span class="eyebrow">Rental enquiry</span>
-                <h2 id="form-title">A few details about your stay</h2>
-                <p>No login needed. Usually takes about a minute.</p>
-            </div>
-
-            {isFormAvailable ? (
-                <form id="lead-form" method="post" action="/api/lead-inquiries">
-                    <input type="hidden" name="formStartedAt" id="form-started-at" />
-                    <input type="hidden" name="source" id="lead-source" value="direct" />
-
-                    <div class="honeypot" aria-hidden="true">
-                        <label for="company-website">Website</label>
-                        <input type="text" name="companyWebsite" id="company-website" tabindex="-1" autocomplete="off" />
-                    </div>
-
-                    <div class="field">
-                        <label for="full-name">Full name <span>*</span></label>
-                        <input required maxlength="90" minlength="2" id="full-name" name="fullName" autocomplete="name" placeholder="Your full name" />
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
-                            <label for="whatsapp-phone">WhatsApp number <span>*</span></label>
-                            <input required id="whatsapp-phone" name="whatsappPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="+91 98765 43210" />
-                        </div>
-                        <div class="field">
-                            <label for="email">Email (optional)</label>
-                            <input type="email" maxlength="254" id="email" name="email" autocomplete="email" placeholder="you@example.com" />
-                        </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
-                            <label for="employment-status">Employment status <span>*</span></label>
-                            <select required id="employment-status" name="employmentStatus">
-                                <option value="">Select</option>
-                                <option value="salaried">Salaried / employed</option>
-                                <option value="self_employed">Self-employed / business</option>
-                                <option value="student">Student</option>
-                                <option value="between_jobs">Between jobs</option>
-                                <option value="retired">Retired</option>
-                                <option value="other">Other</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="occupation">Occupation / employer</label>
-                            <input maxlength="100" id="occupation" name="occupation" placeholder="e.g. Engineer at a company" />
-                        </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
-                            <label for="household-type">Who will stay? <span>*</span></label>
-                            <select required id="household-type" name="householdType">
-                                <option value="">Select</option>
-                                <option value="individual">Just me</option>
-                                <option value="couple">Two adults</option>
-                                <option value="family">Family / household</option>
-                                <option value="sharing">Sharing</option>
-                                <option value="other">Other</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="occupant-count">Total occupants <span>*</span></label>
-                            <input required id="occupant-count" name="occupantCount" type="number" min="1" max="8" step="1" placeholder="2" />
-                        </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
-                            <label for="stay-months">Expected stay, in months <span>*</span></label>
-                            <input required id="stay-months" name="stayMonths" type="number" min="1" max="60" step="1" placeholder="4" />
-                            <small>We generally require at least {minMonths} months.</small>
-                        </div>
-                        <div class="field">
-                            <label for="move-in-date">Expected move-in date <span>*</span></label>
-                            <input required id="move-in-date" name="moveInDate" type="date" />
-                        </div>
-                    </div>
-
-                    <label class="consent">
-                        <input type="checkbox" name="consent" id="consent" required />
-                        <span>I agree to be contacted about this rental enquiry by WhatsApp, phone or email.</span>
-                    </label>
-
-                    <div class="turnstile-row">
-                        <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light"></div>
-                    </div>
-
-                    <button id="submit-lead" class="submit" type="submit">Send enquiry</button>
-                    <p class="status" id="lead-status" role="status" aria-live="polite"></p>
-                    <p class="privacy">We use these details only to contact you about this flat. No account, ID document or payment is needed. An enquiry is not a booking.</p>
-                </form>
-            ) : (
-                <div class="unavailable">Enquiries are temporarily unavailable. Please try again later.</div>
-            )}
-
-            <noscript><p class="unavailable">JavaScript is required to submit the encrypted rental enquiry securely. Please enable JavaScript and reload.</p></noscript>
-
-            <div id="lead-success" class="success" hidden>
-                <p class="success-kicker">Enquiry saved</p>
-                <h2>Thank you</h2>
-                <p>Reference: <strong id="success-reference"></strong></p>
-                <p id="success-message"></p>
-                <a class="whatsapp-link" id="whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Continue on WhatsApp</a>
-            </div>
-        </section>
-        <footer>HandoverNow · Sarjapur Road, Bengaluru</footer>
-    </main>
-    {isFormAvailable && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
-    <script>
-        interface SubmissionResponse {
-            ok?: boolean;
-            data?: {
-                reference?: string;
-                qualificationStatus?: string;
-                whatsappUrl?: string | null;
-            };
-            error?: { message?: string };
-        }
-
-        function getField(formData: FormData, name: string): string {
-            const raw = formData.get(name);
-            return typeof raw === "string" ? raw.trim() : "";
-        }
-
-        function determineSource(): string {
-            const url = new URL(window.location.href);
-            const raw = url.searchParams.get("source") ?? "direct";
-            const allowed = ["reddit", "facebook", "instagram"];
-            return allowed.includes(raw) ? raw : "direct";
-        }
-
-        async function submitLead(form: HTMLFormElement, button: HTMLButtonElement, status: HTMLElement): Promise<void> {
-            if (!form.reportValidity()) {
-                return;
-            }
-
-            const formData = new FormData(form);
-            const token = getField(formData, "cf-turnstile-response");
-            if (!token) {
-                status.textContent = "Please complete the spam verification before submitting.";
-                return;
-            }
-
-            const fields = {
-                fullName: getField(formData, "fullName"),
-                whatsappPhone: getField(formData, "whatsappPhone"),
-                email: getField(formData, "email"),
-                employmentStatus: getField(formData, "employmentStatus"),
-                occupation: getField(formData, "occupation"),
-                householdType: getField(formData, "householdType"),
-                occupantCount: Number(getField(formData, "occupantCount")),
-                stayMonths: Number(getField(formData, "stayMonths")),
-                moveInDate: getField(formData, "moveInDate"),
-                source: determineSource(),
-                consent: getField(formData, "consent") === "on",
-                companyWebsite: getField(formData, "companyWebsite"),
-                formStartedAt: getField(formData, "formStartedAt"),
-                turnstileToken: token,
-            };
-
-            button.disabled = true;
-            status.textContent = "Saving your enquiry…";
-
-            try {
-                const response = await fetch("/api/lead-inquiries", {
-                    method: "POST",
-                    credentials: "same-origin",
-                    headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
-                    body: JSON.stringify(fields),
-                });
-                const result = await response.json() as SubmissionResponse;
-                if (!response.ok || !result.ok || !result.data?.reference) {
-                    throw new Error(result.error?.message ?? "The enquiry could not be submitted.");
-                }
-
-                const formBlock = document.getElementById("lead-form");
-                const success = document.getElementById("lead-success");
-                const reference = document.getElementById("success-reference");
-                const message = document.getElementById("success-message");
-                const link = document.getElementById("whatsapp-link") as HTMLAnchorElement | null;
-
-                if (reference) reference.textContent = result.data.reference;
-                if (message) {
-                    message.textContent = result.data.whatsappUrl
-                        ? "Your enquiry is saved. Tap below to open WhatsApp, then press Send to contact the owner."
-                        : "Your enquiry is saved. The owner will review it and contact you if appropriate.";
-                }
-                const whatsappUrl = result.data.whatsappUrl;
-                if (link && whatsappUrl && whatsappUrl.startsWith("https://wa.me/")) {
-                    link.href = whatsappUrl;
-                    link.hidden = false;
-                }
-                if (formBlock) formBlock.hidden = true;
-                if (success) success.hidden = false;
-                success?.scrollIntoView({ behavior: "smooth", block: "start" });
-            } catch (error) {
-                status.textContent = error instanceof Error ? error.message : "Submission failed. Please retry.";
-                button.disabled = false;
-                const turnstile = (window as unknown as {
-                    turnstile?: { reset(): void };
-                }).turnstile;
-                turnstile?.reset();
-            }
-        }
-
-        function main(): void {
-            const form = document.getElementById("lead-form") as HTMLFormElement | null;
-            const button = document.getElementById("submit-lead") as HTMLButtonElement | null;
-            const status = document.getElementById("lead-status") as HTMLElement | null;
-            const startedAt = document.getElementById("form-started-at") as HTMLInputElement | null;
-            const source = document.getElementById("lead-source") as HTMLInputElement | null;
-
-            if (!form || !button || !status || !startedAt) return;
-            startedAt.value = new Date().toISOString();
-            if (source) source.value = determineSource();
-            form.addEventListener("submit", (event) => {
-                event.preventDefault();
-                void submitLead(form, button, status);
-            });
-        }
-
-        main();
-    </script>
+<main>
+<header>
+  <div class="brand"><a href="/">HandoverNow</a><small>Flat visit invitation</small></div>
+  <img class="listing-photo" src="/images/sarjapur-road-prime-flat.jpg" alt="Furnished flat near Sarjapur Road" />
+  <div class="eyebrow">YOU’RE INVITED · BENGALURU</div>
+  <h1>Come see your next home.</h1>
+  <p><strong>{title}</strong> · {SARJAPUR_LISTING.location}. Minimum rental period generally {minMonths} months.</p>
+  <p>We’d love to show you the flat. Share as much detail as you can so we can review your visit request quickly and arrange a security gate pass once your visit is confirmed. All visit communication will be on WhatsApp.</p>
+</header>
+{turnstileSiteKey ? (
+<div class="card">
+  <div id="progress" class="hint" role="status" aria-live="polite">Step 1 of 4</div>
+  <nav class="steps" aria-label="Form progress"><span>Residence</span><span>Rental history</span><span>Work & income</span><span>Occupancy</span></nav>
+  <form id="enquiry" novalidate method="post" action="/api/lead-inquiries" hidden>
+    <input type="hidden" name="formStartedAt" />
+    <div class="honeypot" aria-hidden="true"><label>Website<input name="companyWebsite" tabindex="-1" autocomplete="off" /></label></div>
+    <fieldset class="page">
+      <div class="section-head"><svg class="section-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#20251d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="60" height="60" rx="12" fill="#d9f478"/><path d="M13 30 32 14l19 16M18 27v23h28V27M27 50V36h10v14"/><path d="M44 13v8M50 17h-12"/></svg><div><h2 tabindex="-1">About you</h2><p>Tell us where you are currently based.</p></div></div>
+      <label class="field">Full name <small>As appearing on government-issued ID</small><input name="full_name" autocomplete="name" minlength="2" maxlength="90" required placeholder="Full legal name"></label>
+      <div class="grid">
+        <label class="field">Mobile / WhatsApp<input type="tel" name="mobile" autocomplete="tel" required maxlength="20" placeholder="+91 98765 43210"></label>
+        <label class="field">Current city<input name="current_city" required placeholder="City"></label>
+      </div>
+      <label class="field">How long have you been residing in Bangalore?<select name="bangalore_duration" required data-options="bangalore_duration"></select></label>
+      <label class="field" data-show="previous_city">Previous city and state of residence <small>If applicable</small><input name="previous_city_state" placeholder="City, state"></label>
+      <label class="field">Current apartment / PG / residential locality<input name="current_residence" required placeholder="Property name and locality"></label>
+      <label class="field">Current accommodation type<select name="accommodation_type" required data-options="accommodation_type"></select></label>
+      <label class="field extra" data-show="accommodation_detail">Please specify your accommodation or exact relationship<input name="accommodation_detail" required></label>
+      <label class="field">Residing there since <small>Month and year</small><input type="month" name="residence_since" required placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"></label>
+      <label class="field extra" data-show="recent_residence">Where were you residing immediately before this?<input name="immediate_previous_residence" required placeholder="Property / locality / city, or no prior residence"></label>
+      <label class="field extra" data-show="hotel">What prompted your current visit or relocation?<input name="visit_reason" required placeholder="Reason for visit or move"></label>
+      <label class="field">Current monthly accommodation expense (your share)<select name="current_expense" required data-options="current_expense"></select></label>
+    </fieldset>
+    <fieldset class="page" hidden disabled>
+      <div class="section-head"><svg class="section-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#20251d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="60" height="60" rx="12" fill="#f8c5e4"/><rect x="17" y="13" width="30" height="38" rx="3"/><path d="M24 13v-3h16v7H24z" fill="#fffdf6"/><path d="m24 27 3 3 5-6m3 4h6m-17 10 3 3 5-6m3 4h6"/></svg><div><h2 tabindex="-1">Your rental history</h2><p>Previous accommodation and reasons for moving.</p></div></div>
+      <label class="field">How many rented residences have you occupied in the last three years, including your current residence?<select name="tenancies_3y" required data-options="tenancies_3y"></select></label>
+      <label class="field">Duration of your most recent completed residential tenancy<select name="previous_tenancy_duration" required data-options="previous_tenancy_duration"></select></label>
+      <div data-show="previous_tenancy">
+        <label class="field">Reason for leaving that residence<select name="previous_leaving_reason" required data-options="previous_leaving_reason"></select></label>
+        <label class="field extra" data-show="previous_other">Please specify the reason<input name="previous_leaving_detail" required></label>
+      </div>
+      <label class="field extra" data-show="frequent_moves">Main reasons for changing accommodation in the last three years<textarea name="frequent_move_reasons" required placeholder="A brief explanation"></textarea></label>
+      <fieldset class="field" id="move-reasons"><legend class="legend">Why are you looking for new accommodation?</legend><small>Choose up to three reasons.</small><div class="choices" data-checkboxes="move_reasons" data-options="move_reasons"></div><small id="reason-count" aria-live="polite">0 of 3 selected</small></fieldset>
+      <label class="field extra" data-show="move_other">Please specify the other reason<input name="move_other_detail" required></label>
+      <label class="field extra" data-show="lease_ending">When does your current agreement expire?<input type="month" name="current_lease_expiry" required placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"></label>
+      <label class="field extra" data-show="assignment">Expected assignment / training completion date<input type="month" name="assignment_end" placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"><small>Leave blank if not yet known.</small></label>
+      <label class="field extra" data-show="waiting">When is your other residence expected to become available?<input type="month" name="other_residence_available" placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"><small>Leave blank if not yet known.</small></label>
+      <label class="field extra" data-show="visitor_reason">What visitor arrangements are you looking for?<input name="visitor_requirements" required placeholder="Briefly describe your requirements"></label>
+    </fieldset>
+    <fieldset class="page" hidden disabled>
+      <div class="section-head"><svg class="section-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#20251d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="60" height="60" rx="12" fill="#cbdafa"/><rect x="12" y="24" width="40" height="25" rx="4"/><path d="M24 24v-8h16v8M12 33l20 7 20-7"/><rect x="28" y="34" width="8" height="8" rx="2" fill="#fffdf6"/><path d="m48 10 2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fffdf6"/></svg><div><h2 tabindex="-1">Work and finances</h2><p>Tell us about your occupation and how the rent will be funded.</p></div></div>
+      <label class="field">Nature of occupation<select name="occupation" required data-options="occupation"></select></label>
+      <label class="field extra" data-show="occupation_other">Please specify your occupation<input name="occupation_detail" required></label>
+      <div data-show="organisation">
+        <label class="field">Company / business / institution name<input name="organisation" required placeholder="Students: college or institute name"></label>
+        <label class="field">Designation / profession / course<input name="designation" required placeholder="Students: course and current year"></label>
+        <div class="grid">
+          <label class="field">Office / institution locality<input name="office_locality" required placeholder="Locality / remote working"></label>
+          <label class="field">Associated since / expected joining<small>Month and year</small><input type="month" name="organisation_since" required placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"></label>
+        </div>
+      </div>
+      <label class="field extra" data-show="contract">Expected contract completion month<input type="month" name="contract_end" placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"><small>Leave blank for an open-ended or unknown date.</small></label>
+      <label class="field extra" data-show="consultant">Is your current work linked to a time-limited assignment?<select name="consultant_time_limited" required data-options="consultant_time_limited"></select></label>
+      <label class="field extra" data-show="consultant_end">Expected assignment completion month<input type="month" name="consultant_end" placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"></label>
+      <label class="field extra" data-show="student">Expected course / training completion month<input type="month" name="course_end" placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"><small>Leave blank if not yet known.</small></label>
+      <label class="field">Combined monthly take-home income of rent-paying persons<select name="monthly_income" required data-options="monthly_income"></select></label>
+    </fieldset>
+    <fieldset class="page" hidden disabled>
+      <div class="section-head"><svg class="section-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#20251d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="60" height="60" rx="12" fill="#ffd3a4"/><circle cx="24" cy="23" r="7"/><circle cx="42" cy="25" r="6"/><path d="M11 49v-5c0-8 5-12 13-12s13 4 13 12v5zm26 0h16v-5c0-7-4-11-11-11-2 0-4 .5-6 2"/><path d="M10 13h8m-4-4v8"/></svg><div><h2 tabindex="-1">Your new home</h2><p>Who will occupy the property, and when do you need it?</p></div></div>
+      <label class="field">Total regular occupants, including yourself<input type="number" name="occupant_count" min="1" step="1" required inputmode="numeric" placeholder="e.g. 2"></label>
+      <div data-show="multiple_occupants">
+        <fieldset class="field"><legend class="legend">Relationship of additional occupants to you</legend><small>Select all applicable relationships.</small><div class="choices" data-checkboxes="relationships" data-options="relationships"></div></fieldset>
+        <label class="field extra" data-show="relationship_other">Specify exact relationship(s)<input name="relationship_detail" required></label>
+        <label class="field">Do the proposed occupants currently live together?<select name="household_continuity" required data-options="household_continuity"></select></label>
+        <label class="field extra" data-show="new_household">Have you previously shared a rented apartment together?<select name="previous_shared_rental" required data-options="previous_shared_rental"></select></label>
+      </div>
+      <label class="field">Who will pay the monthly rent?<select name="rent_payer" required data-options="rent_payer"></select></label>
+      <label class="field extra" data-show="shared_rent">Will all rent-paying occupants sign the agreement?<select name="all_payers_sign" required data-options="all_payers_sign"></select></label>
+      <label class="field extra" data-show="sponsored_rent">Who will be the contractual rent-paying party?<input name="sponsor_details" required placeholder="Applicant, sponsor relationship or company name"></label>
+      <label class="field extra" data-show="other_payer">Please specify rent-paying arrangement<input name="other_payer_detail" required></label>
+      <label class="field extra" data-show="company_payer">Is the accommodation linked to a specific assignment?<select name="company_assignment" required data-options="company_assignment"></select></label>
+      <label class="field extra" data-show="company_end">Expected assignment completion month<input type="month" name="company_assignment_end" placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"></label>
+      <div class="grid">
+        <label class="field">Expected move-in date<input type="date" name="move_in" required></label>
+        <label class="field">Presently anticipated stay<select name="anticipated_stay" required data-options="anticipated_stay"></select></label>
+      </div>
+      <label class="field extra" data-show="relocating">Expected relocation date to Bangalore<input type="date" name="bangalore_relocation_date" required></label>
+      <label class="field extra" data-show="dependent_stay">What event determines your departure date?<input name="stay_dependency" required placeholder="e.g. project or course completion"></label>
+      <label class="field">Expected frequency of overnight visitors<select name="overnight_visitors" required data-options="overnight_visitors"></select></label>
+      <p class="hint">Please answer according to your current circumstances. Dates that are not yet confirmed may be discussed later.</p>
+    </fieldset>
+    <div class="actions"><button type="button" class="secondary" id="back" hidden>Back</button><button type="submit" id="next" disabled>Continue →</button></div>
+  </form>
+  <section id="review" hidden>
+    <div class="success"><h2 tabindex="-1">Ready to request your visit?</h2><p>Check your answers before sending your visit request.</p></div>
+    <dl id="answers" class="review-answer"></dl>
+    <form id="review-form" novalidate>
+      <label class="consent"><input type="checkbox" name="consent" required /> I agree to be contacted on WhatsApp about this flat and my visit request.</label>
+      <div class="turnstile-row"><div id="verification" data-sitekey={turnstileSiteKey}></div></div>
+      <p class="submission-status" id="submission-status" role="status" aria-live="polite"></p>
+      <div class="actions"><button type="button" class="secondary" id="edit">Edit answers</button><button type="submit" id="send">Request my visit</button></div>
+    </form>
+  </section>
+  <section id="saved" hidden class="success" aria-live="polite">
+    <h2 tabindex="-1">Thanks! Your visit request is in.</h2>
+    <p>Reference: <strong id="saved-reference"></strong></p>
+    <p id="saved-message"></p>
+    <a class="whatsapp-link" id="whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Continue on WhatsApp</a>
+  </section>
+</div>
+) : (<div class="card"><p>Enquiries are temporarily unavailable. Please try again later.</p></div>)}
+<noscript><p>JavaScript is required to complete and send this enquiry.</p></noscript>
+<p class="foot">Your answers help us review rental suitability and arrange a visit. All applicant communication is via WhatsApp. No ID upload or payment is needed here. A request is not a confirmed visit or security gate pass.</p>
+</main>
+<script>
+  import { main } from "../../lib/leadgen/questionnaire-browser.js";
+  main();
+</script>
 </body>
 </html>
-
-<style is:global>
-    :root {
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #22312a;
-        background: #f4f6f0;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    .page { max-width: 1050px; padding: 16px 16px 48px; margin: auto; }
-    .brand { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px 20px; gap: 8px; }
-    .brand a { font-weight: 850; font-size: 1.1rem; color: #2c5a40; text-decoration: none; }
-    .brand span { font-size: 0.8rem; color: #657367; }
-    .listing, .form-shell { border: 1px solid #d9e2d7; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 38px rgba(30, 57, 40, 0.07); }
-    .listing { display: grid; grid-template-columns: 0.92fr 1.08fr; margin-bottom: 18px; }
-    .listing-photo { min-height: 270px; background: linear-gradient(140deg, #d2dfcb, #eaf0e2); }
-    .listing-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .listing-copy { padding: clamp(20px, 4vw, 40px); align-self: center; }
-    .eyebrow { color: #456d51; font-size: 0.73rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.12em; }
-    h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.045em; margin: 12px 0; }
-    .location { color: #586960; }
-    .intro { line-height: 1.6; }
-    .stay { display: inline-block; border: 1px solid #d6e5d3; border-radius: 12px; background: #f2f8ef; padding: 10px 14px; font-size: 0.88rem; }
-    .form-shell { padding: clamp(20px, 5vw, 42px); }
-    .form-heading h2 { font-size: clamp(1.55rem, 4vw, 2.2rem); margin: 8px 0; line-height: 1.15; }
-    .form-heading p { color: #657367; font-size: 0.95rem; }
-    form { display: grid; gap: 18px; margin-top: 24px; }
-    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .field { display: flex; flex-direction: column; gap: 7px; }
-    label { font-weight: 650; font-size: 0.87rem; }
-    label span { color: #9c3a32; }
-    input, select { width: 100%; min-width: 0; border-radius: 10px; background: #fff; color: #22312a; border: 1px solid #bbcbbb; min-height: 48px; padding: 11px 12px; font: inherit; }
-    input:focus, select:focus { outline: 2px solid #49775a; outline-offset: 1px; }
-    small { color: #667468; line-height: 1.4; }
-    .consent { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; font-weight: 400; }
-    .consent input { width: 19px; height: 19px; min-height: 19px; flex: none; margin: 2px 0 0; }
-    .turnstile-row { overflow-x: auto; }
-    .submit, .whatsapp-link { border: 0; border-radius: 11px; background: #2e6041; color: white; padding: 15px 19px; min-height: 51px; font-size: 1rem; font-weight: 750; cursor: pointer; text-align: center; text-decoration: none; }
-    .submit:disabled { opacity: 0.5; cursor: wait; }
-    .status { min-height: 1em; margin: 0; color: #9c3a32; }
-    .privacy { color: #67736a; font-size: 0.8rem; line-height: 1.5; margin: -2px 0 0; }
-    .success { display: grid; gap: 12px; background: #f2f8ef; border-radius: 16px; padding: 24px; margin-top: 18px; }
-    .success h2 { font-size: 2rem; margin: 0; }
-    .success-kicker { color: #2e6041; font-weight: 800; margin: 0; }
-    [hidden] { display: none !important; }
-    .whatsapp-link { display: block; }
-    .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-    .unavailable { padding: 18px; background: #fff0ed; color: #8d3425; border-radius: 12px; }
-    footer { text-align: center; padding: 24px 0 0; color: #758276; font-size: 0.8rem; }
-    @media (max-width: 700px) {
-        .page { padding: 10px 10px 32px; }
-        .listing { display: block; }
-        .listing-photo { min-height: 0; aspect-ratio: 16 / 9; }
-        .listing-copy { padding: 22px; }
-        .form-shell { padding: 20px 15px; }
-        .field-row { grid-template-columns: 1fr; gap: 18px; }
-        h1 { font-size: 2.1rem; }
-        .brand { padding-bottom: 14px; }
-    }
-</style>

@@ -16,7 +16,7 @@ function validInput() {
         householdType: "individual",
         occupantCount: 1,
         stayMonths: 11,
-        moveInDate: "2026-12-15",
+        moveInDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
         source: "reddit",
         consent: true,
     };

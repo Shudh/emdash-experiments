@@ -4,10 +4,13 @@ import { validateSharedFormGuard } from "../../lib/wf1/security/form-guard.js";
 import { getRuntimeEnvFromLocals } from "../../lib/wf1/security/runtime-env.js";
 import { LeadIntakeService, type LeadRuntime } from "../../lib/leadgen/service.js";
 import { LeadSubmissionError } from "../../lib/leadgen/core.js";
+import { MAX_QUESTIONNAIRE_BYTES, QUESTIONNAIRE_VERSION } from "../../lib/leadgen/questionnaire.js";
+import { QuestionnaireIntakeService } from "../../lib/leadgen/questionnaire-service.js";
 
 export const prerender = false;
 
-const MAX_REQUEST_BYTES = 8_192;
+const MAX_REQUEST_BYTES = MAX_QUESTIONNAIRE_BYTES;
+const MAX_LEGACY_REQUEST_BYTES = 8_192;
 const EXPECTED_CONTENT_TYPE = "application/json";
 
 function responseJson(status: number, body: unknown): Response {
@@ -76,7 +79,14 @@ async function readSafeJson(request: Request): Promise<Record<string, unknown>> 
         throw new LeadSubmissionError(400, "INVALID_BODY", "The form submission must be an object.");
     }
 
-    return parsed as Record<string, unknown>;
+    const body = parsed as Record<string, unknown>;
+    if (body.formVersion !== undefined && body.formVersion !== QUESTIONNAIRE_VERSION) {
+        throw new LeadSubmissionError(422, "INVALID_FORM_VERSION", "Reload the enquiry form and try again.");
+    }
+    if (body.formVersion === undefined && totalBytes > MAX_LEGACY_REQUEST_BYTES) {
+        throw new LeadSubmissionError(413, "FORM_TOO_LARGE", "The form submission is too large.");
+    }
+    return body;
 }
 
 export const POST: APIRoute = async (context) => {
@@ -89,7 +99,6 @@ export const POST: APIRoute = async (context) => {
         const clientIp = readClientIp(context.request);
         const body = await readSafeJson(context.request);
 
-        await service.enforceRateLimit(clientIp);
         await validateSharedFormGuard({
             request: context.request,
             body,
@@ -100,7 +109,12 @@ export const POST: APIRoute = async (context) => {
             requireTurnstile: true,
         });
 
-        const result = await service.submit(body);
+        // Invalid or missing Turnstile tokens never consume D1 rate-counter writes.
+        await service.enforceRateLimit(clientIp);
+
+        const result = body.formVersion === QUESTIONNAIRE_VERSION
+            ? await new QuestionnaireIntakeService(environment).submit(body)
+            : await service.submit(body);
         return responseJson(201, { ok: true, data: result });
     } catch (error) {
         if (error instanceof LeadSubmissionError) {
