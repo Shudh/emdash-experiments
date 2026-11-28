@@ -59,6 +59,19 @@ describe("Questionnaire input", () => {
     it("accepts a new ordinary field without server mapping changes", () => {
         const raw = input(); expect(parser.parse({ ...raw, answers: { ...raw.answers, parking_needed: "Yes" } }).answers.parking_needed).toBe("Yes");
     });
+    it("keeps the required WhatsApp number independent of the optional SMS number", () => {
+        const raw = input();
+        const v2 = { ...raw, questionnaireRevision: 2 };
+        const withBackup = parser.parse({ ...v2, answers: { ...raw.answers, non_whatsapp_phone: "98765-43211" } });
+        expect(withBackup.whatsappPhone).toBe("+919876543210");
+        expect(withBackup.answers.non_whatsapp_phone).toBe("+919876543211");
+        expect(parser.parse({ ...v2, answers: { ...raw.answers, non_whatsapp_phone: null } }).answers.non_whatsapp_phone).toBeNull();
+        expect(parser.parse(raw).answers.non_whatsapp_phone).toBeUndefined();
+        for (const invalid of ["123", 9876543211, ["9876543211"]]) {
+            expect(() => parser.parse({ ...v2, answers: { ...raw.answers, non_whatsapp_phone: invalid } })).toThrow(LeadSubmissionError);
+        }
+        expect(() => parser.parse({ ...v2, whatsappPhone: "", answers: { ...raw.answers, non_whatsapp_phone: "9876543211" } })).toThrow(LeadSubmissionError);
+    });
     it("preserves explicit unanswered applicable fields", () => {
         const raw = input();
         const result = parser.parse({ ...raw, answers: { ...raw.answers, contract_end: null } });
@@ -104,6 +117,42 @@ describe("Questionnaire persistence", () => {
         expect(retry.reference).toBe(first.reference); expect(retry.duplicate).toBe(true); expect(db.writes).toBe(2); expect(sent.length).toBe(1);
         expect(sent[0]).toContain("₹20,000–29,999"); expect(first.whatsappUrl).toContain("wa.me/");
         expect(db.rows.get(first.reference)?.email_status).toBe("sent");
+    });
+    it("sends every applicable answer in a safe HTML table with plain-text fallback", async () => {
+        const db = new FakeD1();
+        const sent: { text: string; html?: string }[] = [];
+        const service = new QuestionnaireIntakeService({ LEADGEN_DB: db, LEAD_ALERT_EMAIL: { async send(message) { sent.push(message); } }, HANDOVERNOW_LEAD_WHATSAPP_TO: "919900001234" });
+        const raw = input();
+        const saved = await service.submit({ ...raw, fullName: "A <B> & C", answers: { ...raw.answers, contract_end: null, extra_note: '<img src=x onerror="alert(1)">', free_text: "First line\nSecond line" } });
+        const message = sent[0]!;
+        expect(message.text).toContain("Permanent employee");
+        expect(message.html).toContain("<table");
+        expect(message.html).toContain("₹20,000–29,999");
+        expect(message.html).toContain("Greater privacy; Cooking facilities");
+        expect(message.html).toContain("A &lt;B&gt; &amp; C");
+        expect(message.html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+        expect(message.html).toContain("First line<br>Second line");
+        expect(message.html).toContain("Not provided");
+        expect(message.html?.includes("Course end")).toBe(false);
+        expect(message.html).toContain("https://wa.me/919876543210");
+        expect(saved.whatsappUrl?.includes("extra_note")).toBe(false);
+        expect(saved.whatsappUrl?.includes("%E2%82%B9")).toBe(false);
+        expect(db.writes).toBe(2);
+    });
+    it("saves and emails both contact numbers for review applicants without revealing the owner's WhatsApp", async () => {
+        const db = new FakeD1();
+        const sent: { text: string; html?: string }[] = [];
+        const service = new QuestionnaireIntakeService({ LEADGEN_DB: db, LEAD_ALERT_EMAIL: { async send(message) { sent.push(message); } }, HANDOVERNOW_LEAD_WHATSAPP_TO: "919900001234" });
+        const raw = input();
+        const saved = await service.submit({ ...raw, questionnaireRevision: 2, answers: { ...raw.answers, occupation: "student", non_whatsapp_phone: "9876543211" } });
+        expect(saved.qualificationStatus).toBe("review");
+        expect(saved.whatsappUrl).toBeNull();
+        expect(JSON.parse(db.rows.get(saved.reference)!.answers_json).non_whatsapp_phone).toBe("+919876543211");
+        expect(sent[0]?.text).toContain("WhatsApp: +919876543210");
+        expect(sent[0]?.text).toContain("Non-WhatsApp mobile (SMS fallback): +919876543211");
+        expect(sent[0]?.html).toContain("+919876543211");
+        expect(sent[0]?.text).toContain("WhatsApp or SMS fallback");
+        expect(db.writes).toBe(2);
     });
     it("keeps deliberate same-day corrections as new submissions", async () => {
         const db = new FakeD1(); const service = new QuestionnaireIntakeService({ LEADGEN_DB:db, LEAD_ALERT_EMAIL:{ async send() {} } });

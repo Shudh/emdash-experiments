@@ -1,7 +1,7 @@
 /** Stable codes are data contracts. Edit labels freely; never reuse a code for a different meaning.
  * If semantics change, use a new code and retain historical mappings in Git.
  */
-export const QUESTIONNAIRE_REVISION = 1;
+export const QUESTIONNAIRE_REVISION = 2;
 
 export const QUESTION_OPTIONS: Record<string, Record<string, string>> = {
     "bangalore_duration": {

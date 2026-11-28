@@ -78,7 +78,8 @@ const minMonths = SARJAPUR_LISTING.minimumMonths;
   <div class="eyebrow">YOU’RE INVITED · BENGALURU</div>
   <h1>Come see your next home.</h1>
   <p><strong>{title}</strong> · {SARJAPUR_LISTING.location}. Minimum rental period generally {minMonths} months.</p>
-  <p>We’d love to show you the flat. Share as much detail as you can so we can review your visit request quickly and arrange a security gate pass once your visit is confirmed. All visit communication will be on WhatsApp.</p>
+  <p>We’d love to show you the flat. Share as much detail as you can so we can review your visit request quickly and arrange a security gate pass once your visit is confirmed. We prefer written messages to phone calls.</p>
+  <p><strong>No spam. No cold calls.</strong> Your details go to the flat owner for this visit, not to brokers or marketing lists. We prefer WhatsApp and will use SMS as a fallback if needed.</p>
 </header>
 {turnstileSiteKey ? (
 <div class="card">
@@ -91,9 +92,10 @@ const minMonths = SARJAPUR_LISTING.minimumMonths;
       <div class="section-head"><svg class="section-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#20251d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="60" height="60" rx="12" fill="#d9f478"/><path d="M13 30 32 14l19 16M18 27v23h28V27M27 50V36h10v14"/><path d="M44 13v8M50 17h-12"/></svg><div><h2 tabindex="-1">About you</h2><p>Tell us where you are currently based.</p></div></div>
       <label class="field">Full name <small>As appearing on government-issued ID</small><input name="full_name" autocomplete="name" minlength="2" maxlength="90" required placeholder="Full legal name"></label>
       <div class="grid">
-        <label class="field">Mobile / WhatsApp<input type="tel" name="mobile" autocomplete="tel" required maxlength="20" placeholder="+91 98765 43210"></label>
-        <label class="field">Current city<input name="current_city" required placeholder="City"></label>
+        <label class="field">Your WhatsApp number <small>Required, even if you cannot open WhatsApp right now.</small><input type="tel" name="mobile" autocomplete="tel" required maxlength="20" placeholder="+91 98765 43210"></label>
+        <label class="field">Non-WhatsApp mobile number (optional) <small>Another number, if available, for SMS if WhatsApp is unavailable.</small><input type="tel" name="non_whatsapp_phone" autocomplete="off" maxlength="20" placeholder="+91 98765 43210"></label>
       </div>
+      <label class="field">Current city<input name="current_city" required placeholder="City"></label>
       <label class="field">How long have you been residing in Bangalore?<select name="bangalore_duration" required data-options="bangalore_duration"></select></label>
       <label class="field" data-show="previous_city">Previous city and state of residence <small>If applicable</small><input name="previous_city_state" placeholder="City, state"></label>
       <label class="field">Current apartment / PG / residential locality<input name="current_residence" required placeholder="Property name and locality"></label>
@@ -168,7 +170,7 @@ const minMonths = SARJAPUR_LISTING.minimumMonths;
     <div class="success"><h2 tabindex="-1">Ready to request your visit?</h2><p>Check your answers before sending your visit request.</p></div>
     <dl id="answers" class="review-answer"></dl>
     <form id="review-form" novalidate>
-      <label class="consent"><input type="checkbox" name="consent" required /> I agree to be contacted on WhatsApp about this flat and my visit request.</label>
+      <label class="consent"><input type="checkbox" name="consent" required /> I agree that the flat owner may message me on WhatsApp or, if necessary, by SMS about this flat and my visit request.</label>
       <div class="turnstile-row"><div id="verification" data-sitekey={turnstileSiteKey}></div></div>
       <p class="submission-status" id="submission-status" role="status" aria-live="polite"></p>
       <div class="actions"><button type="button" class="secondary" id="edit">Edit answers</button><button type="submit" id="send">Request my visit</button></div>
@@ -178,12 +180,18 @@ const minMonths = SARJAPUR_LISTING.minimumMonths;
     <h2 tabindex="-1">Thanks! Your visit request is in.</h2>
     <p>Reference: <strong id="saved-reference"></strong></p>
     <p id="saved-message"></p>
+    <div id="whatsapp-copy" hidden>
+      <p class="hint">Optional: copy your application into the WhatsApp chat if you wish. This includes your personal and financial answers. The owner already has your saved request.</p>
+      <button type="button" class="secondary" id="copy-whatsapp-answers">Copy all answers for WhatsApp</button>
+      <p id="copy-whatsapp-status" role="status" aria-live="polite"></p>
+      <textarea id="whatsapp-answers-fallback" aria-label="Application answers to copy" readonly hidden></textarea>
+    </div>
     <a class="whatsapp-link" id="whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Continue on WhatsApp</a>
   </section>
 </div>
 ) : (<div class="card"><p>Enquiries are temporarily unavailable. Please try again later.</p></div>)}
 <noscript><p>JavaScript is required to complete and send this enquiry.</p></noscript>
-<p class="foot">Your answers help us review rental suitability and arrange a visit. All applicant communication is via WhatsApp. No ID upload or payment is needed here. A request is not a confirmed visit or security gate pass.</p>
+<p class="foot">Your answers help us review rental suitability and arrange a visit. We prefer WhatsApp messages; SMS is a fallback if needed. No unsolicited calls or marketing. No ID upload or payment is needed here. A request is not a confirmed visit or security gate pass.</p>
 </main>
 <script>
   import { main } from "../../lib/leadgen/questionnaire-browser.js";

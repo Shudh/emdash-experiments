@@ -33,6 +33,7 @@ export function questionnaireSource(value: unknown): LeadSource {
 }
 
 export function answerLabel(key: string): string {
+    if (key === "non_whatsapp_phone") return "Non-WhatsApp mobile (SMS fallback)";
     return key.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
 }
 
@@ -53,7 +54,7 @@ export class QuestionnaireParser {
         const name = typeof body.fullName === "string" ? body.fullName.trim().replace(/\s+/g, " ") : "";
         if (name.length < 2 || name.length > 90) return invalid("Enter your full name.");
         const phone = typeof body.whatsappPhone === "string" ? normalizeQuestionnairePhone(body.whatsappPhone) : null;
-        if (!phone) return invalid("Enter a valid mobile / WhatsApp number with country code.");
+        if (!phone) return invalid("Enter a valid WhatsApp number with country code.");
         if (typeof body.submissionId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.submissionId)) {
             return invalid("Invalid submission identifier. Please reopen the form.");
         }
@@ -80,6 +81,16 @@ export class QuestionnaireParser {
         for (const [key, raw] of entries) {
             if (!/^[a-z][a-z0-9_]{0,63}$/.test(key) || ["constructor", "prototype", "full_name", "mobile", "email"].includes(key)) {
                 return invalid("An enquiry field is invalid.");
+            }
+            if (key === "non_whatsapp_phone") {
+                if (raw === null || (typeof raw === "string" && !raw.trim())) {
+                    answers[key] = null;
+                    continue;
+                }
+                const backup = typeof raw === "string" ? normalizeQuestionnairePhone(raw) : null;
+                if (!backup) return invalid("Enter a valid backup mobile number with country code, or leave it blank.");
+                answers[key] = backup;
+                continue;
             }
             if (raw === null) { answers[key] = null; continue; }
             const choices = Object.hasOwn(QUESTION_OPTIONS, key) ? QUESTION_OPTIONS[key] : undefined;

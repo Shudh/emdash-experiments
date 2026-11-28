@@ -117,6 +117,7 @@ class EnquiryWizard {
             this.form.hidden = false;
             this.showPage(0);
         });
+        this.element<HTMLButtonElement>("copy-whatsapp-answers").addEventListener("click", () => { void this.copyWhatsAppAnswers(); });
         this.reviewForm.addEventListener("submit", event => { event.preventDefault(); void this.submit(); });
         this.showPage(0, false);
         this.form.hidden = false;
@@ -174,7 +175,9 @@ class EnquiryWizard {
         const name = this.control<HTMLInputElement>("full_name");
         name.setCustomValidity(name.value.trim().length < 2 ? "Enter your full name." : "");
         const mobile = this.control<HTMLInputElement>("mobile");
-        mobile.setCustomValidity(normalizeQuestionnairePhone(mobile.value) ? "" : "Enter a valid mobile / WhatsApp number with country code.");
+        mobile.setCustomValidity(normalizeQuestionnairePhone(mobile.value) ? "" : "Enter a valid WhatsApp number with country code.");
+        const backup = this.control<HTMLInputElement>("non_whatsapp_phone");
+        backup.setCustomValidity(!backup.value.trim() || normalizeQuestionnairePhone(backup.value) ? "" : "Enter a valid backup mobile number with country code, or leave it blank.");
     }
 
     private showPage(index: number, focus = true): void {
@@ -201,6 +204,7 @@ class EnquiryWizard {
                 if (typeof raw !== "string" || ["full_name", "mobile", "email", "formStartedAt", "companyWebsite"].includes(key)) continue;
                 const value = raw.trim();
                 if (!value) { answers[key] = null; continue; }
+                if (key === "non_whatsapp_phone") { answers[key] = normalizeQuestionnairePhone(value); continue; }
                 if (this.form.querySelector(`[data-checkboxes="${key}"]`)) {
                     const previous = answers[key];
                     answers[key] = Array.isArray(previous) ? [...previous, value] : [value];
@@ -290,6 +294,28 @@ class EnquiryWizard {
         try { if (this.widgetId !== null) turnstileWindow.turnstile?.reset(this.widgetId); } catch { /* Retry can request verification again. */ }
     }
 
+    private async copyWhatsAppAnswers(): Promise<void> {
+        // The reviewed DOM contains only applicable answers, already rendered with readable labels.
+        const lines = Array.from(this.element("answers").querySelectorAll("dt"), label => {
+            const value = label.nextElementSibling?.textContent ?? "";
+            return `*${label.textContent ?? ""}:* ${value.replace(/\r\n?|\n/g, "\n  ")}`;
+        });
+        const text = ["*Flat visit request*", `Reference: ${this.element("saved-reference").textContent ?? ""}`, "", ...lines].join("\n");
+        const status = this.element("copy-whatsapp-status");
+        const fallback = this.element<HTMLTextAreaElement>("whatsapp-answers-fallback");
+        try {
+            await navigator.clipboard.writeText(text);
+            fallback.hidden = true;
+            status.textContent = "Copied. Open WhatsApp, replace the prefilled message with these details, and send.";
+        } catch {
+            fallback.value = text;
+            fallback.hidden = false;
+            fallback.focus();
+            fallback.select();
+            status.textContent = "Copy the selected text manually, then open WhatsApp and paste it.";
+        }
+    }
+
     private async submit(): Promise<void> {
         if (this.sending || !this.reviewForm.reportValidity()) return;
         this.sending = true;
@@ -314,8 +340,12 @@ class EnquiryWizard {
             this.element("saved-reference").textContent = result.data.reference;
             const link = this.element<HTMLAnchorElement>("whatsapp-link");
             const url = result.data.whatsappUrl;
-            if (url && url.startsWith("https://wa.me/")) { link.href = url; link.hidden = false; }
-            this.element("saved-message").textContent = !link.hidden ? "Open WhatsApp and send the message to arrange your visit. Your gate pass will be arranged after confirmation." : "We will review your request and contact you on WhatsApp if a visit can be arranged.";
+            if (url && url.startsWith("https://wa.me/")) {
+                link.href = url;
+                link.hidden = false;
+                this.element("whatsapp-copy").hidden = false;
+            }
+            this.element("saved-message").textContent = !link.hidden ? "Your request is saved. You can message the owner on WhatsApp now, or close this page if WhatsApp is unavailable. The owner can contact you using the numbers you provided. Your gate pass will be arranged after confirmation." : "Your request is saved. You do not need to open WhatsApp. The owner will review your request and message you if a visit can be arranged.";
             this.element("review").hidden = true;
             this.element("saved").hidden = false;
             this.element("progress").textContent = "Enquiry saved";

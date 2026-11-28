@@ -46,30 +46,39 @@ export class QuestionnaireEmailNotifier {
             console.error("Lead email binding LEAD_ALERT_EMAIL is not configured.");
             return false;
         }
-        const lines = [
-            `New ${SARJAPUR_LISTING.title} visit request`,
-            `Reference: ${saved.reference}`,
-            `Form version: ${QUESTIONNAIRE_VERSION} / questionnaire revision: ${application.questionnaireRevision}`,
-            `Received: ${new Date().toISOString()}`,
-            `Source: ${application.source}`,
-            `Name: ${application.fullName}`,
-            `WhatsApp: ${application.whatsappPhone}`,
-            "Applicant contact: WhatsApp only",
-            "Contact consent: Yes",
-            "",
-            "Applicant answers:",
-            ...Object.entries(application.answers).map(([key, value]) => `${answerLabel(key)}: ${Array.isArray(value) ? value.map(item => displayAnswer(key, item)).join("; ") : displayAnswer(key, value)}`),
-            "",
-            `WhatsApp handoff: ${saved.qualificationStatus}`,
-            "WhatsApp link offered does not prove a message was sent.",
+        const rows: [string, string][] = [
+            ["Reference", saved.reference],
+            ["Name", application.fullName],
+            ["WhatsApp", application.whatsappPhone],
+            ["Non-WhatsApp mobile (SMS fallback)", displayAnswer("non_whatsapp_phone", typeof application.answers.non_whatsapp_phone === "string" ? application.answers.non_whatsapp_phone : null)],
+            ["WhatsApp handoff", saved.qualificationStatus],
+            ["Source", application.source],
+            ["Received", new Date().toISOString()],
+            ["Form version", String(QUESTIONNAIRE_VERSION)],
+            ["Questionnaire revision", String(application.questionnaireRevision)],
+            ["Contact consent", application.questionnaireRevision >= 2 ? "Yes — WhatsApp or SMS fallback, about this flat only" : "Yes — WhatsApp only"],
+            ...Object.entries(application.answers).filter(([key]) => key !== "non_whatsapp_phone").map(([key, value]): [string, string] => [
+                answerLabel(key),
+                Array.isArray(value) ? value.map(item => displayAnswer(key, item)).join("; ") : displayAnswer(key, value),
+            ]),
         ];
+        const heading = `New ${SARJAPUR_LISTING.title} visit request`;
+        const note = "WhatsApp link offered does not prove a message was sent.";
+        const table = rows.map(([label, value]) =>
+            `<tr><th scope="row" style="width:40%;text-align:left;vertical-align:top;padding:8px;background:#f3f4f1;border:1px solid #d8ddd4">${escapeHtml(label)}</th>` +
+            `<td style="vertical-align:top;padding:8px;border:1px solid #d8ddd4;overflow-wrap:anywhere;word-break:break-word">${escapeHtml(value).replace(/\r\n?|\n/g, "<br>")}</td></tr>`,
+        ).join("");
+        const message = {
+            from: "leads@handovernow.com",
+            to: "shudh.datta@gmail.com",
+            subject: `Flat visit request ${saved.reference} — ${saved.qualificationStatus}`,
+            text: [heading, "", ...rows.map(([label, value]) => `${label}: ${value}`), "", note].join("\n"),
+            html: `<div style="font:14px/1.5 Arial,sans-serif;color:#20251d"><h2 style="font-size:19px">${escapeHtml(heading)}</h2>` +
+                `<table cellpadding="0" cellspacing="0" style="width:100%;max-width:760px;border-collapse:collapse;table-layout:fixed">${table}</table>` +
+                `<p><a href="https://wa.me/${application.whatsappPhone.replace(/^\+/, "")}">Reply to applicant on WhatsApp</a></p><p>${escapeHtml(note)}</p></div>`,
+        };
         try {
-            await this.sender.send({
-                from: "leads@handovernow.com",
-                to: "shudh.datta@gmail.com",
-                subject: `Flat visit request ${saved.reference} — ${saved.qualificationStatus}`,
-                text: lines.join("\n"),
-            });
+            await this.sender.send(message);
             return true;
         } catch (error) {
             console.error("Lead questionnaire email failed:", error instanceof Error ? error.name : "UnknownEmailFailure");
@@ -110,6 +119,11 @@ export class QuestionnaireIntakeService {
             whatsappUrl: saved.qualificationStatus === "priority" ? createVisitLink(this.ownerPhone, saved.reference) : null,
         };
     }
+}
+
+function escapeHtml(value: string): string {
+    const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return value.replace(/[&<>"']/g, character => entities[character] ?? character);
 }
 
 function createVisitLink(ownerPhone: string, reference: string): string | null {
